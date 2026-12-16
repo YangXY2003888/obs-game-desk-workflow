@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>游戏直播桌 · 直播控制台</title>
+<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/ui.css"><script src="/avatar.js" defer></script>
+</head><body>
+<main class="app" id="controls">
+<header>
+ <div class="brand"><div class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h1 id="title">游戏直播桌</h1><span class="sub" id="subtitle">直播控制台</span><select id="actor" hidden aria-label="切换角色" title="选择动态伙伴或静态插画"></select></div>
+ <div class="presence"><span class="dot" id="led"></span><span id="connected">正在连接</span></div>
+</header>
+<div id="message" role="alert" hidden></div>
+<p id="oldStage" role="status" hidden>检测到旧版画面。请在 OBS 里刷新这一路浏览器源，或刷新打开的纯画面页，口型和换图就能同步。</p>
+<div class="room">
+ <section class="window" id="backdrop" aria-label="角色实时预览">
+  <div class="bar"><span class="state" id="state">正在准备模型</span>
+   <div class="palette" role="group" aria-label="预览底色，不影响直播源">
+    <button class="cream" aria-label="浅色预览" title="浅色预览" aria-pressed="true" data-bg="cream"></button>
+    <button class="night" aria-label="深色预览" title="深色预览" aria-pressed="false" data-bg="night"></button>
+    <button class="grid" aria-label="透明网格预览" title="透明网格预览" aria-pressed="false" data-bg="grid"></button>
+   </div>
+  </div>
+  <div class="screen"><canvas id="avatar" width="1024" height="896" aria-label="角色动态模型"></canvas><img id="portrait" hidden alt=""></div>
+ </section>
+ <section class="choices" id="playPanel">
+  <div class="heading"><h2>操作方式</h2><div class="inputTools"><button id="checkDesk" type="button" class="smallLink" hidden>检测键鼠</button><span id="pad">检查手柄中</span></div></div>
+  <div class="modes" role="group" aria-label="切换操作方式">
+    <button data-mode="0" data-cmd="keyboard" aria-pressed="true">
+     <svg viewBox="0 0 32 26"><rect x="1" y="5" width="21" height="16" rx="3"/><path d="M5 10h1M10 10h1M15 10h2M5 14h1M10 14h1M15 14h2M7 18h9"/><rect x="25" y="7" width="6" height="13" rx="3"/><path d="M28 7v4"/></svg><span>键鼠</span></button>
+    <button data-mode="3" data-cmd="book" aria-pressed="false">
+     <svg viewBox="0 0 32 26"><path d="M3 3Q9 2 16 7Q22 2 29 3V20Q23 19 16 23Q10 19 3 20ZM16 7V23M7 8L12 10M7 12L12 14M20 10L25 8M20 14L25 12"/></svg><span>读书休息</span></button>
+    <button data-mode="1" data-cmd="xbox" aria-pressed="false" aria-label="Xbox 按键 ABXY">
+     <svg viewBox="0 0 32 26"><path d="M10 5Q16 7 22 5Q29 4 31 19Q30 25 23 18Q16 17 9 18Q2 25 1 19Q3 4 10 5Z"/><path d="M9 9v6M6 12h6"/><circle cx="23" cy="9" r="1"/><circle cx="26" cy="12" r="1"/><circle cx="20" cy="12" r="1"/><circle cx="23" cy="15" r="1"/></svg><span>Xbox</span></button>
+    <button data-mode="2" data-cmd="ps" aria-pressed="false" aria-label="PlayStation 按键三角圆叉方">
+     <svg viewBox="0 0 32 26"><path d="M8 5H24Q29 5 31 19Q30 25 24 18L21 17H11L8 18Q2 25 1 19Q3 5 8 5Z"/><path d="M12 5L13 10H19L20 5M8 9v5M5.5 11.5h5"/><circle cx="24" cy="11.5" r="2.5"/><circle cx="13" cy="15.4" r="2"/><circle cx="19" cy="15.4" r="2"/></svg><span>PlayStation</span></button>
+  </div>
+  <div class="settings">
+   <label><span>自动切换键鼠和手柄</span><input type="checkbox" role="switch" id="auto" data-on="auto" data-off="manual"></label>
+   <label><span>显示按键反馈</span><input type="checkbox" role="switch" id="hud" data-on="hud" data-off="clean" checked></label>
+   <label><span>浅色描边</span><input type="checkbox" role="switch" id="edge" data-on="edge" data-off="plain" checked></label>
+  </div>
+  <div class="actions">
+   <button id="go" class="primary">开始游戏联动</button>
+   <button id="try" class="secondary">动作演示</button>
+  </div>
+  <p id="hint">点击「开始游戏联动」后，角色会跟着你的操作动。</p>
+ </section>
+ <section class="choices" id="stillPanel" hidden>
+  <div class="heading"><h2>选择插画</h2><span>透明 PNG</span></div>
+  <div id="stillChoices" role="group" aria-label="静态画面">
+   <button data-still="0" type="button" aria-pressed="true"><img id="thumb0" alt=""><span>键鼠图</span></button>
+   <button data-still="1" type="button" aria-pressed="false"><img id="thumb1" alt=""><span>手柄图</span></button>
+  </div>
+  <p id="stillNote">此处展示原画，可手动换图。麦克风和游戏输入已停用。</p>
+  <a id="savePicture" class="copy" download>保存透明 PNG</a>
+ </section>
+</div>
+<section id="deskResult" class="testBox" aria-label="键鼠检测结果" role="status" hidden>
+ <div class="testHeading"><h2 id="checkTitle">检测键鼠</h2><button id="hideCheck" class="smallLink" type="button">取消检测</button></div>
+ <div id="checkList" hidden><span id="kbdSeen"></span><span id="moveSeen"></span><span id="clickSeen"></span></div>
+ <p id="checkNote"></p>
+</section>
+<section id="voicePanel" class="voicebox" aria-labelledby="voiceTitle">
+ <div class="voiceHeader">
+  <div class="micHeading">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6"/></svg>
+   <h2 id="voiceTitle"><label for="microphone">麦克风口型</label></h2>
+   <input type="checkbox" role="switch" id="microphone" disabled>
+  </div>
+  <div class="micStatus" id="micStatus" role="status">已关闭</div>
+ </div>
+ <div class="micDevices">
+  <div class="micLine">
+   <label for="micInput">输入设备</label>
+   <button class="smallLink" id="testVoice" type="button" title="模拟四秒说话动作，直播画面同步，不访问麦克风">试口型</button>
+  </div>
+  <select id="micInput" disabled><option value="default">系统默认麦克风</option></select>
+ </div>
+ <div class="micControls">
+   <div class="micLine"><label for="gain">灵敏度</label><output id="sensitivity" for="gain">52</output></div>
+   <input type="range" id="gain" min="0" max="100" value="52" step="1" aria-label="口型灵敏度">
+ </div>
+ <div class="meterShell">
+   <div class="micLine"><span>输入音量</span><span id="levelText">—</span></div>
+   <div class="meterTrack" id="meter" role="meter" aria-valuenow="0" aria-label="麦克风输入音量" aria-valuemin="0" aria-valuemax="100"><div id="meterFill"></div><i id="gateLine"></i></div>
+ </div>
+ <p id="micMessage" role="status" hidden></p>
+</section>
+<section class="source">
+ <div class="plug"><svg viewBox="0 0 30 28"><rect x="2" y="3" width="26" height="21" rx="4"/><path d="M2 9H28M7 6H8M16 13L20 16.5L16 20M12 13L8 16.5L12 20"/></svg></div>
+ <div class="meta"><h2>浏览器源 <span>1024 × 896 · 透明背景</span></h2><a id="stageURL" href="/stage" target="_blank" rel="noopener" title="打开纯画面">http://127.0.0.1:17682/stage</a></div>
+ <a class="copy drag" draggable="true" id="obs" href="/stage?layer-width=1024&amp;layer-height=896&amp;layer-name=%E6%B8%B8%E6%88%8F%E7%9B%B4%E6%92%AD%E6%A1%8C" target="_blank" rel="noopener" title="拖入 OBS 预览区添加角色，单击可预览纯画面"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M12 3v18M9 21h6M3 9v6M3 12h18M21 9v6M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>拖入 OBS</span></a>
+ <button id="copy" class="copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4Q15 2 13 2H5Q3 2 3 4V14Q3 16 5 16"/></svg><span>复制地址</span></button>
+</section>
+<footer><span id="footerText">关闭本页后，助手留在托盘。直播源连接时，已开启的联动会继续。</span><button id="quit">退出助手</button></footer>
+<dialog id="confirmQuit"><h2>退出直播助手？</h2><p>直播画面中的角色会消失。只想关掉控制台，可以直接关闭这个标签页。</p><form method="dialog"><button class="secondary" value="cancel">取消</button><button class="primary" value="ok">退出助手</button></form></dialog>
+</main></body></html>

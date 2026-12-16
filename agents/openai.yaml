@@ -1,0 +1,4 @@
+interface:
+  display_name: "游戏直播桌制作流程"
+  short_description: "用一句话或几张图制作带键鼠、手柄和口型联动的透明直播角色"
+  default_prompt: "用 $obs-game-desk-workflow 根据我的描述和参考图制作游戏直播桌。保留简洁控制台，检查四种姿势，交付可用成品。"
